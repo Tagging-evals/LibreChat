@@ -50,7 +50,9 @@ import { resetChatFilterSessionAtom } from '~/components/Conversations/chatFilte
 import { TAuthConfig, TUserContext, TAuthContext, TResError } from '~/common';
 import { resetFacetsAtom } from '~/components/Conversations/facets';
 import { resetMCPStateAtom } from '~/store/mcp';
+import { clearPendo } from '~/lib/pendo';
 import useTimeout from './useTimeout';
+import usePendo from './usePendo';
 import store from '~/store';
 
 const AuthContext = (import.meta.hot?.data?.__AuthContext ??
@@ -135,6 +137,7 @@ const AuthContextProvider = ({
     isAuthenticated,
     userRoleName,
   );
+  usePendo(user, isAuthenticated);
 
   const navigate = useNavigate();
 
@@ -244,10 +247,12 @@ const AuthContextProvider = ({
          * axios Authorization header and deletion state synchronously to prevent in-flight requests. */
         isExternalRedirectRef.current = true;
         setTokenHeader(undefined);
+        clearPendo();
         endSessionClientState();
         window.location.replace(data.redirect);
         return;
       }
+      clearPendo();
       endSessionClientState();
       setUserContext({
         token: undefined,
@@ -257,6 +262,7 @@ const AuthContextProvider = ({
       });
     },
     onError: (error) => {
+      clearPendo();
       endSessionClientState();
       doSetError((error as Error).message);
       setUserContext({
